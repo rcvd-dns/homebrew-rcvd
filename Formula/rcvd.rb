@@ -55,35 +55,13 @@ class Rcvd < Formula
 
     # A ready-to-run config. Homebrew never overwrites an existing etc file; an
     # edited copy is kept and the new one lands beside it as rcvd.toml.default.
-    (buildpath/"rcvd.toml").write rcvd_config
-    (etc/"rcvd").install "rcvd.toml"
-  end
-
-  post_install_steps do
-    mkdir_p "rcvd", base: :etc
-    mkdir_p "log/rcvd", base: :var
-  end
-
-  # macOS only sends DNS to port 53, which needs root, so the service runs as a
-  # LaunchDaemon via sudo brew services. On Linux the default port 5300 runs as
-  # the invoking user (systemd user unit).
-  service do
-    run [opt_bin/"rcvd", "-config", etc/"rcvd/rcvd.toml"]
-    keep_alive true
-    require_root true if OS.mac?
-    log_path var/"log/rcvd/rcvd.log"
-    error_log_path var/"log/rcvd/rcvd.log"
-    working_dir var
-  end
-
-  # macOS listens on port 53 as the system resolver; Linux on the default 5300.
-  # Upstreams pin `ip`, so rcvd never makes a cleartext lookup for them (and on
-  # macOS, once DNS points at 127.0.0.1, it could not look them up at all).
-  # Logging goes to stderr, which brew services writes to var/log/rcvd/rcvd.log;
-  # rcvd's built-in default /var/log/rcvd/rcvd.log is not writable from Homebrew.
-  def rcvd_config
+    # macOS listens on port 53 as the system resolver; Linux on the default 5300.
+    # Upstreams pin `ip`, so rcvd never makes a cleartext lookup for them (and on
+    # macOS, once DNS points at 127.0.0.1, it could not look them up at all).
+    # Logging goes to stderr, which brew services writes to var/log/rcvd/rcvd.log;
+    # rcvd's built-in default /var/log/rcvd/rcvd.log is not writable from Homebrew.
     listen = OS.mac? ? "127.0.0.1:53" : "127.0.0.1:5300"
-    <<~TOML
+    (buildpath/"rcvd.toml").write <<~TOML
       # rcvd config (installed by Homebrew).
       # Examples for other setups: #{opt_pkgshare}
       # All options: man rcvd
@@ -128,6 +106,24 @@ class Rcvd < Formula
       level = "info"
       format = "text"
     TOML
+    (etc/"rcvd").install "rcvd.toml"
+  end
+
+  post_install_steps do
+    mkdir_p "rcvd", base: :etc
+    mkdir_p "log/rcvd", base: :var
+  end
+
+  # macOS only sends DNS to port 53, which needs root, so the service runs as a
+  # LaunchDaemon via sudo brew services. On Linux the default port 5300 runs as
+  # the invoking user (systemd user unit).
+  service do
+    run [opt_bin/"rcvd", "-config", etc/"rcvd/rcvd.toml"]
+    keep_alive true
+    require_root true if OS.mac?
+    log_path var/"log/rcvd/rcvd.log"
+    error_log_path var/"log/rcvd/rcvd.log"
+    working_dir var
   end
 
   def caveats
@@ -136,6 +132,7 @@ class Rcvd < Formula
     else
       %w[net.core.rmem_max=7340032 net.core.wmem_max=7340032]
     end
+    sysctl_cmds = sysctl.map { |kv| "  sudo sysctl -w #{kv}" }.join("\n")
     persist = OS.mac? ? "/etc/sysctl.conf" : "/etc/sysctl.d/30-rcvd.conf"
 
     setup = if OS.mac?
@@ -176,7 +173,7 @@ class Rcvd < Formula
       the kernel UDP buffer limits. rcvd still works without this, with slightly
       lower throughput.
 
-      #{sysctl.map { |kv| "  sudo sysctl -w #{kv}" }.join("\n")}
+      #{sysctl_cmds}
 
       To persist across reboots, add the same keys to #{persist}.
     EOS
