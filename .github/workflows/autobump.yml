@@ -8,8 +8,13 @@ on:
     paths:
       - .github/workflows/autobump.yml
   schedule:
-    # Every day at 20:25 UTC
-    - cron: 25 20 * * *
+    # Monthly fallback: the 1st at 20:25 UTC
+    - cron: 25 20 1 * *
+  # Fired by the rcvd-dns/rcvd release workflow so a bump runs right away
+  repository_dispatch:
+    types:
+      - rcvd-release
+  workflow_dispatch:
 
 permissions: {}
 

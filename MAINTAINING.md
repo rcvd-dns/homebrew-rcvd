@@ -6,9 +6,10 @@ differences live in `OS.mac?` branches. User-facing install steps are in `README
 
 ## Releases  
 
-The `brew bump` workflow (`.github/workflows/autobump.yml`) runs daily. After a new rcvd tag
-is pushed, it opens a PR here with the new `url` and `sha256`. `brew test-bot` builds and tests
-the PR on macOS and Linux; review and merge it. No hand-editing of the hash is needed.
+The `brew bump` workflow (`.github/workflows/autobump.yml`) runs when an rcvd release is
+published (a `repository_dispatch` of type `rcvd-release` from rcvd-dns/rcvd), monthly as a
+fallback, or by hand from the Actions tab. It opens a PR here with the new `url` and
+`sha256`. `brew test-bot` builds and tests the PR on macOS and Linux; review and merge it. No hand-editing of the hash is needed.
 
 To test a formula change locally, install through the tap (Homebrew refuses a file path):
 
