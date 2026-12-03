@@ -17,31 +17,31 @@ class Rcvd < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/rcvd-dns/rcvd/releases/download/v0.3.1/rcvd-macos-arm64"
-      sha256 "0bbe4a381e83c9d41a7f4c2ff93010e85d9cb4c633ea3238bb2aee7fe1c44c33"
+      url "https://github.com/rcvd-dns/rcvd/releases/download/v0.3.2/rcvd-macos-arm64"
+      sha256 "80fbe4794f20b9ebee58b52b593e76332abd4864c2d5c000ac35cb583316f5ac"
     end
     on_intel do
-      url "https://github.com/rcvd-dns/rcvd/releases/download/v0.3.1/rcvd-macos-amd64"
-      sha256 "f0a05401236604ea89adf907a72061fe95417ba2fa46c290b378fb4e38ee0b88"
+      url "https://github.com/rcvd-dns/rcvd/releases/download/v0.3.2/rcvd-macos-amd64"
+      sha256 "2ecb0e8a71d7a49e54e5f2cc1ee01030375e512eb0da3b37254837f89b5794e3"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/rcvd-dns/rcvd/releases/download/v0.3.1/rcvd-linux-arm64"
-      sha256 "1d1dfbc2e4cec83e9a2a14cf30cab2fc11d21294b3086d960590141625da66f7"
+      url "https://github.com/rcvd-dns/rcvd/releases/download/v0.3.2/rcvd-linux-arm64"
+      sha256 "c2fd5d5dc90f4c3f60b0fcebd83427a1bd91db3d08d2b7577af98320abd0d220"
     end
     on_intel do
-      url "https://github.com/rcvd-dns/rcvd/releases/download/v0.3.1/rcvd-linux-amd64"
-      sha256 "4906f1c1ad32e86aa1ee4724ca48650c1e8342e9d5ed796f22a74d11ef22ce02"
+      url "https://github.com/rcvd-dns/rcvd/releases/download/v0.3.2/rcvd-linux-amd64"
+      sha256 "b4f8dd1d6e32d146683cb2f7552316dea8710dda7a6e567d295227dc72dbc243"
     end
   end
 
   # Man page + example configs from the matching source tag. Not compiled; only
   # the man/ and etc/ data files are installed from it.
   resource "extras" do
-    url "https://github.com/rcvd-dns/rcvd/archive/refs/tags/v0.3.1.tar.gz"
-    sha256 "e633c926c97d9642cf6dcdd9582a2edaaaec5d2e822d3cbe5c91b95c6f14cd18"
+    url "https://github.com/rcvd-dns/rcvd/archive/refs/tags/v0.3.2.tar.gz"
+    sha256 "78df1b8d4677d1a59bb79387036c1973b431c884a846f4a9be808f94924f299d"
   end
 
   def install
