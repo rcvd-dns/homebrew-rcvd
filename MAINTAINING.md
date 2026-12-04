@@ -6,10 +6,18 @@ differences live in `OS.mac?` branches. User-facing install steps are in `README
 
 ## Releases  
 
-The `brew bump` workflow (`.github/workflows/autobump.yml`) runs when an rcvd release is
+The `rcvd bump` workflow (`.github/workflows/autobump.yml`) runs when an rcvd release is
 published (a `repository_dispatch` of type `rcvd-release` from rcvd-dns/rcvd), monthly as a
-fallback, or by hand from the Actions tab. It opens a PR here with the new `url` and
-`sha256`. `brew test-bot` builds and tests the PR on macOS and Linux; review and merge it. No hand-editing of the hash is needed.
+fallback, or by hand from the Actions tab. `brew bump` cannot update this formula (its urls
+are per OS and arch), so `.github/scripts/bump-rcvd.py` rewrites the four binary urls and
+the extras tarball url, taking the sha256 values from the release's `SHA256SUMS`. The
+workflow then opens a `rcvd X.Y.Z` PR. No hand-editing of the hashes is needed.
+
+A PR opened with the workflow's `GITHUB_TOKEN` does not start other workflows, so `brew
+test-bot` does not run on it by itself. Close and reopen the PR to start it, then review and
+merge once it passes on macOS and Linux.
+
+To run the same bump locally: `python3 .github/scripts/bump-rcvd.py [VERSION]`.
 
 To test a formula change locally, install through the tap (Homebrew refuses a file path):
 

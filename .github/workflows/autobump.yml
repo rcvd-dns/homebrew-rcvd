@@ -1,5 +1,8 @@
-# brew tap-new uses this file to generate an autobump workflow for the new tap
-name: brew bump
+# Opens a PR that bumps Formula/rcvd.rb to the latest rcvd release.
+# The formula installs the prebuilt release binaries, which `brew bump` cannot
+# update, so .github/scripts/bump-rcvd.py rewrites the urls and sha256 values
+# from the release's SHA256SUMS.
+name: rcvd bump
 
 on:
   push:
@@ -7,6 +10,7 @@ on:
       - main
     paths:
       - .github/workflows/autobump.yml
+      - .github/scripts/bump-rcvd.py
   schedule:
     # Monthly fallback: the 1st at 20:25 UTC
     - cron: 25 20 1 * *
@@ -29,18 +33,32 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - name: Set up Homebrew
-        id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@e99025eb970cfa124b8284a35463d87426917478 # 2026.09.28.1
+      - name: Check out the tap
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
 
-      - name: Set up git
-        id: git_setup
-        uses: Homebrew/actions/git-user-config@e99025eb970cfa124b8284a35463d87426917478 # 2026.09.28.1
-
-      - name: Bump formulae
+      - name: Bump the formula
+        id: bump
         env:
-          HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git_setup.outputs.name }}
-          HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git_setup.outputs.email }}
-          TAP_NAME: ${{ steps.set-up-homebrew.outputs.tap-name }}
-        run: brew bump --no-fork --open-pr --formulae --bump-synced --tap="$TAP_NAME"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: echo "version=$(python3 .github/scripts/bump-rcvd.py)" >> "$GITHUB_OUTPUT"
+
+      - name: Open a PR
+        if: steps.bump.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          branch="bump-rcvd-${VERSION}"
+          if git ls-remote --exit-code --heads origin "${branch}" >/dev/null; then
+            echo "branch ${branch} already exists, nothing to do"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "${branch}"
+          git commit -m "rcvd ${VERSION}" Formula/rcvd.rb
+          git push origin "${branch}"
+          gh pr create --base main --head "${branch}" --title "rcvd ${VERSION}" \
+            --body "Bump rcvd to ${VERSION}."
