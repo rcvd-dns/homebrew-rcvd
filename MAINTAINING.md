@@ -54,6 +54,14 @@ provider changes an upstream IP, update `rcvd_config`.
 `rcvd -stats` needs `sudo` on macOS. There is no `/run/rcvd`, so the socket falls back to
 `os.TempDir()`: `/tmp` for the root daemon and under `sudo`, but `/var/folders/...` in a user shell.
 
+A root service makes its binary paths (`Cellar/rcvd/<version>/bin`, `opt/rcvd`) owned by
+`root:admin`, so a user process cannot swap a binary that launchd runs as root. As a result,
+`brew upgrade` cannot clean up the old version ("Permission denied"). Remove it by hand:
+
+```sh
+sudo rm -rf "$(brew --cellar)/rcvd/<old-version>"
+```
+
 Linux differs: systemd-resolved owns `127.0.0.53:53` and its `DNS=` accepts `IP:port`, so it
 forwards to rcvd on 5300 with no root.
 
